@@ -1,94 +1,86 @@
-# =========================
+
 # JWT 配置
-# =========================
+
 jwt:
   secret: "dev_secret_key_change_me"
 
-# =========================
+
 # 网络配置
-# =========================
+
 network:
-  port: 9000
+  #port: 9000 # 网关程序 在容器内部 监听9000端口
+  port: 8080
   byte_order: "big_endian"   # length字段统一使用网络字节序
 
-# =========================
-# MySQL 配置
-# =========================
-#mysql:
-#  host: "127.0.0.1"
-#  port: 3306
-#  user: "root"
-#  password: "root"
-#  db: "game"
-#  pool_size: 100
+
+# MySQL: Compose service DNS and container port.
 mysql:
-  host: 127.0.0.1
-  port: 13306    # 不是3306
+  host: deploy_mysql
+  port: 3306
   user: root
   password: secret
   db: game_gateway
   pool_size: 8
 
-# =========================
-# Redis 配置
-# =========================
+
+# Redis: Compose service DNS and container port.
 redis:
-  host: "127.0.0.1"
+  host: "deploy_redis"
   port: 6379
   session_ttl: 3600   # 秒（1小时）
 
-# =========================
-# Kafka 配置
-# =========================
+
+# Kafka: Compose service DNS and container port.
 kafka:
-  bootstrap_servers: "127.0.0.1:9092"
+  bootstrap_servers: "deploy_kafka:9092"
   topic: "game_events"
 
-# =========================
-# brpc 服务端点（登录服务）
-# =========================
-brpc:
-  endpoint: "127.0.0.1:8000"
 
-# =========================
+# brpc 服务端点（登录服务）
+#brpc:
+  #endpoint: "127.0.0.1:8000"
+  #endpoint: "deploy_login:8000"
+
+
 # 性能目标（压测/调优）
-# =========================
+
 perf:
   target_qps: 10000
 
 
-feature:
-  zerocopy: true
-  lockfree_queue: true
-  rate_limit: true
-  circuit_breaker: true
-
-rate_limit:
-  capacity: 1000
-  refill_per_sec: 500
-
-circuit_breaker:
-  error_threshold: 0.05
-  window_size: 100
-
-
 
 gateway:
-  zerocopy: true
-  ratelimit: true
-  circuitbreaker: true
-
-limiter:
-  qps: 5000
-  burst: 10000
-
-breaker:
-  threshold: 0.05
-  window_ms: 10000
-  open_time_ms: 5000
+  gateway_id: "gw-1"
 
 rate_limit: 1000
 # 断路器配置（热更新）
 breaker_threshold: 5
 breaker_window: 10000
 breaker_open: 5000
+
+
+# 日志 spdlog 配置
+
+log:
+  level: info          # 可选: trace, debug, info, warn, error, critical
+  file: "/app/logs/gateway.log"
+  max_size: 10485760   # 单个日志文件上限10MB
+  max_files: 5         # 最多保留5个轮转日志
+  console: true        # 输出控制台，docker logs可查看
+
+
+
+# Gateway -> GameServer RPC 节点配置
+game_servers:
+  rpc_timeout_ms: 500
+  health_check_interval_ms: 3000
+  heartbeat_timeout_ms: 5000
+  registry_listen_port: 9001
+  max_retry: 0
+  nodes:
+    - id: "gs-1"
+      endpoint: "game_server:9000"
+      enabled: true
+    - id: "gs-2"
+      endpoint: "127.0.0.1:9002"
+      enabled: false

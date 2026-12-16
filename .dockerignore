@@ -1,7 +1,48 @@
-build
-*.o
-*.log
-deploy
+
+# Git
 .git
+.gitignore
+
+# Host build artifacts
+/build
+/build/*
+/CMakeFiles
+/CMakeCache.txt
+/cmake_install.cmake
+/Makefile
+/build-docker
+/build-docker/*
+
+# Other generated outputs
+/bin
+/lib
+/logs
+*.log
+*.o
+*.a
+*.so
+*.so.*
+
+# IDE
 .vscode
-tmp
+.idea
+
+# Python
+__pycache__
+*.pyc
+
+# Runtime data: never include persistent data in image build context
+/deploy/mysql
+/deploy/redis
+/deploy/zookeeper
+/deploy/grafana
+/deploy/kafka
+/deploy/prometheus/data
+/deploy/rocksdb
+/deploy/jemalloc
+
+# Temporary files
+*.tmp
+*.swp
+*~
+

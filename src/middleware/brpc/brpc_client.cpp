@@ -1,55 +1,76 @@
+
 #include "middleware/brpc/brpc_client.h"
-#include <thread>
-#include <chrono>
 
-BrpcClient::BrpcClient() : mock_(true) {}
+#include <utility>
 
-void BrpcClient::setMock(bool enable) {
-    mock_ = enable;
-}
+bool BrpcClient::Init(
+    const std::string& endpoint,
+    const Options& options,
+    std::string* error) {
 
-// 内部登录实现（包括重试）
-std::string BrpcClient::doLogin(const std::string& user, const std::string& pwd) {
-    int retries = 3;
+    std::lock_guard<std::mutex> lock(init_mutex_);
 
-    for (int i = 0; i < retries; ++i) {
-        // Mock 模式
-        if (mock_) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(50));
-            return "token_" + user;
+    if (initialized_.load(std::memory_order_acquire)) {
+        if (error != nullptr) {
+            *error = "bRPC channel has already been initialized";
         }
-
-        // 模拟 RPC 超时控制（500ms）
-        auto start = std::chrono::steady_clock::now();
-
-        // 模拟网络请求（这里用 sleep 模拟）
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-
-        auto end = std::chrono::steady_clock::now();
-        auto cost = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
-
-        if (cost <= 500) {
-            return "token_" + user;
-        }
+        return false;
     }
 
-    return "";
-}
-
-// 同步接口
-std::string BrpcClient::LoginSync(const std::string& user, const std::string& pwd) {
-    return doLogin(user, pwd);
-}
-
-// 异步接口
-void BrpcClient::LoginAsync(const std::string& user,
-                            const std::string& pwd,
-                            std::function<void(const std::string&)> cb) {
-
-    std::thread([=]() {
-        std::string res = doLogin(user, pwd);
-        if (cb) {
-            cb(res);
+    if (endpoint.empty()) {
+        if (error != nullptr) {
+            *error = "bRPC endpoint must not be empty";
         }
-    }).detach();
+        return false;
+    }
+
+    if (options.timeout_ms <= 0) {
+        if (error != nullptr) {
+            *error = "bRPC timeout_ms must be greater than zero";
+        }
+        return false;
+    }
+
+    if (options.max_retry < 0) {
+        if (error != nullptr) {
+            *error = "bRPC max_retry must not be negative";
+        }
+        return false;
+    }
+
+    if (options.protocol.empty()) {
+        if (error != nullptr) {
+            *error = "bRPC protocol must not be empty";
+        }
+        return false;
+    }
+
+    brpc::ChannelOptions channel_options;
+    channel_options.protocol = options.protocol;
+    channel_options.connection_type = options.connection_type;
+    channel_options.timeout_ms = options.timeout_ms;
+    channel_options.max_retry = options.max_retry;
+
+    if (channel_.Init(endpoint.c_str(), &channel_options) != 0) {
+        if (error != nullptr) {
+            *error = "failed to initialize bRPC channel for endpoint: " +
+                     endpoint;
+        }
+        return false;
+    }
+
+    initialized_.store(true, std::memory_order_release);
+    return true;
+}
+
+brpc::Channel* BrpcClient::channel() noexcept {
+    if (!initialized_.load(std::memory_order_acquire)) {
+        return nullptr;
+    }
+
+    return &channel_;
+}
+
+bool BrpcClient::initialized() const noexcept {
+    return initialized_.load(std::memory_order_acquire);
 }

@@ -6,20 +6,29 @@ gateway_fallback.log
 # 第三方依赖
 third_party/
 
-# Docker 中间件数据
+# Docker 中间件运行数据（保留 docker-compose.yml）
 deploy/mysql/
 deploy/redis/
 deploy/zookeeper/
 deploy/kafka/
 deploy/prometheus/
 deploy/grafana/
+deploy/jemalloc/
+deploy/rocksdb/
 
-# 编译产物
+# 编译产物、缓存
 build/
-bin/lib/
+CMakeFiles/
+bin/
 *.o
 *.so
 *.a
+*.csv
+*.bak
+coroutine_bench/
+
+# Python 缓存
+__pycache__/
 
 # IDE
 .vscode/

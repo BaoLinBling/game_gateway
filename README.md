@@ -1,48 +1,186 @@
-# Game Gateway（实时高并发游戏网关）
+# Game Gateway
 
-一款基于 C++17、C++20、协程、muduo 网络库开发的高并发、高性能实时游戏网关。
+基于 C++20、Muduo、Protocol Buffers、Apache bRPC 和 Redis 的 TCP 游戏接入网关。Gateway 负责客户端长连接接入、协议解析、Session 管理和业务请求分发；需要访问游戏逻辑时，按 Session 保存的 GameServer 归属通过 bRPC 转发。
+
+## 核心能力
+
+- TCP 长连接接入，自定义二进制包头和 Protobuf 消息体。
+- `ConnState` 与 `Session` 分离管理，支持 UID 绑定、重复登录置换、断线重连和 Kick。
+- Redis Session 持久化，使用版本化 CAS 更新状态，并通过 Pub/Sub 协调跨 Gateway Kick。
+- `MessageTask`、`MessageBus`、多 Lane `WorkerQueue` 和 `ResponseQueue` 组成异步任务处理链路。
+- GameServer 注册、实例身份校验、递增心跳和主动健康检查。
+- 新 Session 选择健康 GameServer；重连和后续业务请求固定使用 Session 中持久化的 `game_server_id`。
+- 通过 bRPC / Protobuf 异步转发游戏业务请求，GameServer 使用 Handler Registry 分发命令。
+- Prometheus 指标端点及 CSV 导出工具；独立固定尺寸内存池模块。
 
 ## 技术栈
-- C++17
-- muduo 网络库
-- libco 协程
-- MySQL + Redis
-- Kafka 消息队列
-- Protobuf + gRPC
-- YAML 配置
 
-## 环境要求
-- Ubuntu 22.04
-- GCC >= 11
-- CMake >= 3.10
+| 分类 | 技术 |
+|---|---|
+| 语言与构建 | C++20、CMake |
+| TCP 网络 | Muduo |
+| 协程模块 | libco、C++20 coroutine |
+| RPC / IDL | Apache bRPC、Protocol Buffers |
+| 会话与缓存 | Redis、hiredis |
+| 关系型数据库 | MySQL、MariaDB Connector/C |
+| 消息系统 | Kafka、librdkafka |
+| 配置与日志 | yaml-cpp、spdlog、fmt |
+| 指标 | Prometheus exposition format |
+| 测试 | GoogleTest、CTest、RPC Smoke、E2E、stress_client |
 
-## 快速开始
-# 编译
+## 请求链路
+
+```mermaid
+flowchart TB
+    C[Game Client] --> IO[Muduo TCP IO]
+    IO --> D[Codec / Dispatcher]
+    D --> MB[MessageBus]
+    MB --> WQ[WorkerQueue Lanes]
+    WQ --> H[Business Handler]
+    H --> S[SessionManager / Redis]
+    H --> R[GameServerRouter]
+    R --> RPC[bRPC / Protobuf]
+    RPC --> GS[GameServer Handler Registry]
+    H --> RQ[ResponseQueue]
+    GS --> RQ
+    RQ --> EL[Connection EventLoop]
+    EL --> C
+    GW[Gateway Metrics] --> PM[Prometheus]
+```
+
+图中包含两类不同链路：普通业务请求在完成认证后按 Session 固定路由，经 bRPC 转发到 GameServer；登录、重连和 Kick 属于会话控制流程，主要操作 Session、Redis CAS 和跨 Gateway 通知，不是普通业务转发的必经步骤。登录和心跳命令还会检查连接状态及 Session 所有权。RPC 回调不直接操作客户端 Socket，而是通过 `ResponseQueue` 投递到连接所属的 Muduo EventLoop。模块交互、锁与队列语义见 [系统设计](docs/design.md)。
+本图为正常业务请求简化链路，不含 Kick、跨网关通知等会话控制分支，相关流程见 [系统设计](docs/design.md)。
+
+## 代码目录
+
+```text
+.
+├── config/       # 应用配置
+├── db/           # 数据库 schema
+├── deploy/       # Docker Compose 配置
+├── docs/         # 设计与性能文档
+├── include/      # 模块接口
+├── proto/        # Protobuf 定义
+├── scripts/      # 启动、停止、E2E 和压测脚本
+├── src/          # Gateway、GameServer 和基础模块实现
+└── tests/        # Unit、Integration、RPC、E2E、Stress
+```
+
+## 快速构建
+
+项目使用 CMake 构建，基于 C++20。提供两种构建方式，分别用于日常开发调试和 Release 镜像构建。
+
+### 1. 本地源码构建（开发模式）
+
+适用于需要修改源码、编译调试、运行测试的场景。项目依赖 Muduo、libco、Protobuf、bRPC、gflags、Redis/hiredis、MariaDB Connector/C、librdkafka、yaml-cpp、spdlog、fmt、OpenSSL 和 GoogleTest 等组件。
+
+```bash
 ./build.sh
+```
 
-# 启动
-./start.sh
+常用选项：
 
+```bash
+# Debug 构建
+./build.sh --build-type Debug --jobs 4
 
-#########################################################################
+# 只构建 Gateway 和 GameServer
+./build.sh --target game_gateway --target game_server --jobs 4
 
+# 使用独立构建目录
+./build.sh --build-dir build-clean
+```
 
-# 标准化稳定运行命令
+开发模式下，源码在宿主机编译，Docker Compose 拉起 Gateway、GameServer 以及 Redis、MySQL、Kafka、ZooKeeper 等中间件运行环境，对应配置 `deploy/docker-compose.yml`。
 
-# 1. 清理残留进程
-sudo lsof -t -i:8080 -i:9090 | xargs kill -9
+`build.sh` 不会自动清理旧构建目录。如需干净构建，可以指定新目录，或者确认产物不再使用后手动清理。
 
-# 2. 全项目重新编译
-cd build && cmake .. && make -j$(nproc) && cd ..
+### 2. Docker 多阶段构建（Release 模式）
 
-# 3. 启动准游戏网关
-./build/game_gateway
+适用于构建独立的运行镜像。Dockerfile 在 builder 阶段准备编译环境、拉取依赖并编译项目；最终镜像只保留运行时需要的二进制和库，宿主机不用安装这套 C++ 编译链与开发依赖。
 
-# 4. 验证监控
-curl http://127.0.0.1:9090/metrics
+在项目根目录执行：
 
-# 5. 验证网关
-telnet 127.0.0.1 8080
+```bash
+# 构建 Gateway Release 镜像
+docker buildx build --load \
+  --target gateway-runtime \
+  -t game_gateway_gateway:release .
 
-# 6. C++20 协程性能压测
-bash scripts/bench_cpp20.sh
+# 构建 GameServer Release 镜像
+docker buildx build --load \
+  --target gameserver-runtime \
+  -t game_gateway_gameserver:release .
+```
+
+镜像构建完成后，进入 deploy 目录，使用 Release 组合配置启动：
+
+```bash
+cd deploy
+
+docker compose \
+  -f docker-compose.yml \
+  -f docker-compose.release.yml \
+  up -d --no-build game_gateway game_server
+```
+
+Release 模式使用镜像内部的 `/app/bin` 可执行文件，不挂载宿主机的 `build` 构建目录。`deploy/docker-compose.release.yml` 在基础 Compose 配置上覆盖应用镜像、启动命令和挂载配置；Redis、MySQL、Kafka、ZooKeeper 等中间件仍由基础 Compose 配置提供。
+
+构建 Release 镜像需要 Docker Buildx 和可用的网络环境，以获取 Dockerfile 中声明的构建依赖。
+
+## 启动与部署
+
+Compose 会启动 Gateway、GameServer 和 Redis、MySQL、Kafka 等运行服务；当前 Kafka 部署还需要 ZooKeeper，但 Gateway 业务代码不直接连接 ZooKeeper。Compose 编排依赖不等于 Gateway 业务依赖。启动完整服务栈：
+
+```bash
+./scripts/start_all.sh
+```
+
+停止服务但保留持久化数据：
+
+```bash
+./scripts/stop_all.sh
+```
+
+Compose 文件位于 `deploy/docker-compose.yml`，发布配置位于 `deploy/docker-compose.release.yml`。开发配置中的 JWT Secret、数据库密码等不能直接用于生产环境。
+
+## 测试
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+CTest 包含内存池、WorkerQueue、GameServer Handler、RPC 容错和 Gateway Metrics 等测试。这些单元测试不需要启动 Redis、MySQL、Kafka 等中间件。Redis Session 集成测试需要显式启用，并要求测试 Redis 在配置地址可访问：
+
+```bash
+RUN_REDIS_INTEGRATION_TESTS=1 \
+  ctest --test-dir build --output-on-failure -R '^redis_session_tests$'
+```
+
+真实转发和 GameServer 不可用场景需要先启动服务栈，并提供测试账号：
+
+```bash
+./scripts/test_gateway_forwarding_e2e.sh <phone> <password>
+./scripts/test_game_server_unavailable.sh <phone> <password>
+```
+
+## 压测与监控
+
+```bash
+./scripts/stress_test.sh 1000 1000 127.0.0.1 8080
+```
+
+参数顺序：`connections heartbeat_ms ip port uid_mode disconnect_mode delay_mode repeat_login_mode rpc_interval_ms`。`rpc_interval_ms=0` 时关闭 GameServer RPC 压测。完整测试参数、原始结果和 Prometheus 查询见 [性能测试报告](docs/perf.md)。
+
+| 工具 | 用途 |
+|---|---|
+| `./gw_monitor.sh` | Gateway 进程及主机资源监控 |
+| `./gw_app_monitor.sh` | Gateway 应用指标采集 |
+| `http://127.0.0.1:9090/metrics` | 指标文本端点 |
+| `http://127.0.0.1:9091` | Prometheus Web UI |
+| `export_gateway_metrics.py` | Prometheus Range Query 数据导出 |
+
+## 设计文档
+
+- [系统设计](docs/design.md)：模块职责、Session 与 Redis 并发控制、任务队列、节点路由、RPC 和故障边界。
+- [性能测试报告](docs/perf.md)：压测环境、指标口径、结果分析和后续优化方向。

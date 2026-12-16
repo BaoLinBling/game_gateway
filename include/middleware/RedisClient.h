@@ -1,3 +1,4 @@
+/*
 #pragma once
 #include <hiredis/hiredis.h>
 #include <string>
@@ -33,3 +34,4 @@ public:
 private:
     redisContext* ctx_ = nullptr;
 };
+*/

@@ -1,0 +1,32 @@
+
+services:
+  game_gateway:
+    image: game_gateway_gateway:release
+
+    build: !reset null
+
+    command:
+      - /app/bin/game_gateway
+
+    working_dir: /app
+
+    volumes: !override
+      - ../config:/app/config:ro
+      - ../logs:/app/logs
+
+  game_server:
+    image: game_gateway_gameserver:release
+
+    command:
+      - /app/bin/game_server
+      - "9000"
+      - "gs-1"
+      - "game_server:9000"
+      - "game_gateway:9001"
+
+    working_dir: /app
+
+    # GameServer 只挂载配置文件
+    volumes: !override
+      - ../config:/app/config:ro
+

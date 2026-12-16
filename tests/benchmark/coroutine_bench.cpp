@@ -30,7 +30,6 @@ int main() {
     auto end = std::chrono::high_resolution_clock::now();
     auto cost = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
 
-    std::cout << "cpp20_coroutine_us=" << cost << std::endl;
     std::cout << "type,ops,time_us\n";
     std::cout << "cpp20," << N << "," << cost << "\n";
 

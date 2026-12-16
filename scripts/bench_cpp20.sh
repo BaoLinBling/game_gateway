@@ -1,17 +1,21 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -euo pipefail
 
-echo "[BENCH] build C++20 coroutine benchmark..."
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BUILD_DIR="${BUILD_DIR:-${ROOT_DIR}/build}"
+JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}"
+OUTPUT="${1:-${ROOT_DIR}/bench_cpp20.csv}"
 
-g++ -std=c++20 -O2 \
-  tests/benchmark/coroutine_bench.cpp \
-  -o coroutine_bench
+cmake --build "$BUILD_DIR" --parallel "$JOBS" --target coroutine_bench
+TMP_OUTPUT="$(mktemp)"
+trap 'rm -f "$TMP_OUTPUT"' EXIT
+"${BUILD_DIR}/coroutine_bench" > "$TMP_OUTPUT"
 
-echo "[BENCH] running..."
-./coroutine_bench
+if [[ -s "$OUTPUT" ]]; then
+  tail -n +2 "$TMP_OUTPUT" >> "$OUTPUT"
+else
+  cp "$TMP_OUTPUT" "$OUTPUT"
+fi
 
-# 修复：自动把输出重定向到 csv 文件
-./coroutine_bench | grep -E 'cpp20|type' > cpp20_bench.csv
-
-echo "[BENCH] CSV result:"
-cat cpp20_bench.csv
+cat "$TMP_OUTPUT"
+echo "[BENCH] appended result to: $OUTPUT"

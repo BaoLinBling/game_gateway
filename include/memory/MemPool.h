@@ -1,9 +1,12 @@
 #pragma once
+
 #include <cstdlib>
-#include <muduo/base/Mutex.h>
 
-#define MEM_POOL_SIZE 4096
-
+// Legacy compatibility wrapper. The old implementation exposed global
+// operator new/delete overloads from this header and maintained only one free
+// slot, which was not a valid allocator. Keep the class API for source
+// compatibility, but delegate to the standard allocator. New code that needs
+// the fixed-size pool should use memory/memory_pool.h explicitly.
 class MemPool {
 public:
     static MemPool& instance() {
@@ -11,27 +14,16 @@ public:
         return pool;
     }
 
-    void* malloc(size_t sz) {
-        if (sz > MEM_POOL_SIZE) return ::malloc(sz);
-        muduo::MutexLockGuard lock(mutex_);
-        if (!free_) {
-            free_ = ::malloc(MEM_POOL_SIZE);
-        }
-        void* p = free_;
-        free_ = nullptr;
-        return p;
+    void* malloc(std::size_t size) noexcept {
+        return std::malloc(size == 0 ? 1 : size);
     }
 
-    void free(void* p) {
-        muduo::MutexLockGuard lock(mutex_);
-        free_ = p;
+    void free(void* ptr) noexcept {
+        std::free(ptr);
     }
 
 private:
     MemPool() = default;
-    muduo::MutexLock mutex_;
-    void* free_ = nullptr;
 };
 
-inline void* operator new(size_t sz) { return MemPool::instance().malloc(sz); }
-inline void  operator delete(void* p) { MemPool::instance().free(p); }
+// Intentionally no global operator new/delete overloads here.

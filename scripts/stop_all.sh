@@ -1,12 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-echo "[stop] game_gateway"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+COMPOSE_FILE="${ROOT_DIR}/deploy/docker-compose.yml"
 
-cd $(dirname "$0")
+command -v docker >/dev/null 2>&1 || { echo "docker is required" >&2; exit 1; }
+docker compose version >/dev/null 2>&1 || {
+  echo "Docker Compose v2 (docker compose) is required" >&2
+  exit 1
+}
 
-if [ -f ../build/gateway.pid ]; then
-    kill -9 $(cat ../build/gateway.pid)
-    rm ../build/gateway.pid
-fi
-
-echo "[stop] done"
+echo "[STOP] stopping Game Gateway stack (containers and persistent data are retained)"
+docker compose -f "$COMPOSE_FILE" stop
+echo "[STOP] stopped; no containers, volumes, or bind-mounted data were removed"

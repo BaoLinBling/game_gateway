@@ -84,6 +84,7 @@ bool LoadConfig(const std::string& path) {
         g_config.brpc.endpoint = root["brpc"]["endpoint"].as<std::string>();
 
         g_config.perf.target_qps = root["perf"]["target_qps"].as<int>();
+        g_config.gateway.gateway_id = root["gateway"]["gateway_id"].as<std::string>();
 
         OverrideFromEnv();
         return true;

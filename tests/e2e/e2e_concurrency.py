@@ -28,7 +28,6 @@ def run_test():
         t.join()
 
 if __name__ == "__main__":
-    # 从项目根目录读取 pid
     pid = int(open("build/gateway.pid").read().strip())
 
     print("[e2e] wait warmup...")

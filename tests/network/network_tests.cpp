@@ -1,100 +1,118 @@
 #include <gtest/gtest.h>
-#include <unistd.h>
+
+#include <cerrno>
+#include <cstdint>
 #include <fcntl.h>
-#include <errno.h>
-#include <vector>
 #include <string>
-#include <cstring>
+#include <unistd.h>
+#include <vector>
 
 #include "network/codec.h"
 
-using namespace network;
+namespace {
 
-static void set_nonblock(int fd) {
-    int flags = fcntl(fd, F_GETFL, 0);
-    fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+bool SetNonBlocking(int fd) {
+    const int flags = ::fcntl(fd, F_GETFL, 0);
+    return flags >= 0 && ::fcntl(fd, F_SETFL, flags | O_NONBLOCK) == 0;
 }
 
-static ssize_t write_all(int fd, const std::string& data) {
-    return write(fd, data.data(), data.size());
-}
-
-static void et_read_loop(int fd, std::vector<char>& buffer) {
-    char tmp[1024];
-    while (true) {
-        ssize_t n = read(fd, tmp, sizeof(tmp));
-        if (n > 0) {
-            buffer.insert(buffer.end(), tmp, tmp + n);
-        } else if (n == -1 && errno == EAGAIN) {
-            break;
-        } else {
-            break;
+bool WriteAll(int fd, const std::string& data) {
+    std::size_t offset = 0;
+    while (offset < data.size()) {
+        const ssize_t written =
+            ::write(fd, data.data() + offset, data.size() - offset);
+        if (written < 0 && errno == EINTR) {
+            continue;
         }
+        if (written <= 0) {
+            return false;
+        }
+        offset += static_cast<std::size_t>(written);
+    }
+    return true;
+}
+
+void ReadUntilWouldBlock(int fd, std::vector<char>& buffer) {
+    char chunk[1024];
+    for (;;) {
+        const ssize_t count = ::read(fd, chunk, sizeof(chunk));
+        if (count > 0) {
+            buffer.insert(buffer.end(), chunk, chunk + count);
+            continue;
+        }
+        if (count < 0 && errno == EINTR) {
+            continue;
+        }
+        EXPECT_EQ(count, -1);
+        EXPECT_TRUE(errno == EAGAIN || errno == EWOULDBLOCK);
+        return;
     }
 }
 
-TEST(NetworkTest, PartialPacket) {
+}  // namespace
+
+TEST(NetworkCodecTest, PartialPacketIsRetainedUntilComplete) {
     std::vector<char> buffer;
-    std::string payload = "hello";
-    auto pkt = Codec::Encode(1001, payload);
+    const std::string packet = network::Codec::Encode(1001, 7, 42, "hello");
+    ASSERT_GT(packet.size(), sizeof(network::PacketHeader));
 
-    std::vector<char> part1(pkt.begin(), pkt.begin() + 4);
-    std::vector<char> part2(pkt.begin() + 4, pkt.end());
+    buffer.insert(buffer.end(), packet.begin(), packet.begin() + 4);
+    network::PacketHeader header{};
+    std::string payload;
+    EXPECT_FALSE(network::Codec::Decode(buffer, header, payload));
 
-    buffer.insert(buffer.end(), part1.begin(), part1.end());
-    PacketHeader header;
-    std::string out;
-    EXPECT_FALSE(Codec::Decode(buffer, header, out));
-
-    buffer.insert(buffer.end(), part2.begin(), part2.end());
-    EXPECT_TRUE(Codec::Decode(buffer, header, out));
-    EXPECT_EQ(out, payload);
+    buffer.insert(buffer.end(), packet.begin() + 4, packet.end());
+    ASSERT_TRUE(network::Codec::Decode(buffer, header, payload));
     EXPECT_EQ(header.cmd, 1001);
+    EXPECT_EQ(header.seq, 7u);
+    EXPECT_EQ(header.uid, 42u);
+    EXPECT_EQ(payload, "hello");
+    EXPECT_TRUE(buffer.empty());
 }
 
-TEST(NetworkTest, StickyPacket) {
+TEST(NetworkCodecTest, MultiplePacketsCanBeDecodedFromOneBuffer) {
     std::vector<char> buffer;
-    auto pkt1 = Codec::Encode(1001, "hello");
-    auto pkt2 = Codec::Encode(1002, "world");
+    const std::string first = network::Codec::Encode(1001, 1, 11, "hello");
+    const std::string second = network::Codec::Encode(1002, 2, 22, "world");
+    buffer.insert(buffer.end(), first.begin(), first.end());
+    buffer.insert(buffer.end(), second.begin(), second.end());
 
-    buffer.insert(buffer.end(), pkt1.begin(), pkt1.end());
-    buffer.insert(buffer.end(), pkt2.begin(), pkt2.end());
-
-    PacketHeader header;
-    std::string out;
-    EXPECT_TRUE(Codec::Decode(buffer, header, out));
-    EXPECT_EQ(out, "hello");
+    network::PacketHeader header{};
+    std::string payload;
+    ASSERT_TRUE(network::Codec::Decode(buffer, header, payload));
     EXPECT_EQ(header.cmd, 1001);
+    EXPECT_EQ(header.uid, 11u);
+    EXPECT_EQ(payload, "hello");
 
-    EXPECT_TRUE(Codec::Decode(buffer, header, out));
-    EXPECT_EQ(out, "world");
+    ASSERT_TRUE(network::Codec::Decode(buffer, header, payload));
     EXPECT_EQ(header.cmd, 1002);
+    EXPECT_EQ(header.uid, 22u);
+    EXPECT_EQ(payload, "world");
+    EXPECT_TRUE(buffer.empty());
 }
 
-TEST(NetworkTest, ETReadUntilEAGAIN) {
-    int fds[2];
-    ASSERT_EQ(pipe(fds), 0);
-    int read_fd = fds[0];
-    int write_fd = fds[1];
+TEST(NetworkCodecTest, NonBlockingReadDrainsPipeUntilWouldBlock) {
+    int fds[2] = {-1, -1};
+    ASSERT_EQ(::pipe(fds), 0);
+    ASSERT_TRUE(SetNonBlocking(fds[0]));
 
-    set_nonblock(read_fd);
-    std::string pkt = Codec::Encode(1001, "et_test");
-    write_all(write_fd, pkt);
+    const std::string packet = network::Codec::Encode(1001, 3, 9, "pipe-test");
+    ASSERT_TRUE(WriteAll(fds[1], packet));
 
     std::vector<char> buffer;
-    et_read_loop(read_fd, buffer);
-    EXPECT_EQ(buffer.size(), pkt.size());
+    ReadUntilWouldBlock(fds[0], buffer);
+    EXPECT_EQ(buffer.size(), packet.size());
 
-    char tmp[16];
-    ssize_t n = read(read_fd, tmp, sizeof(tmp));
-    EXPECT_EQ(n, -1);
-    EXPECT_EQ(errno, EAGAIN);
+    network::PacketHeader header{};
+    std::string payload;
+    ASSERT_TRUE(network::Codec::Decode(buffer, header, payload));
+    EXPECT_EQ(payload, "pipe-test");
 
-    close(read_fd);
-    close(write_fd);
+    EXPECT_EQ(::close(fds[0]), 0);
+    EXPECT_EQ(::close(fds[1]), 0);
 }
 
-int main(int argc, char **argv) {
+int main(int argc, char** argv) {
     testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
 }

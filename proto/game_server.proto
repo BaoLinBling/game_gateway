@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package gameserver;
+
+option cc_generic_services = true;
+
+message ForwardRequest {
+    uint64 uid = 1;
+    string session_id = 2;
+    uint32 cmd = 3;
+    bytes payload = 4;
+    string gateway_id = 5;
+    string trace_id = 6;
+}
+
+message ForwardResponse {
+    int32 code = 1;
+    string message = 2;
+    bytes payload = 3;
+    string game_server_id = 4;
+}
+
+// GET_PLAYER_INFO business payloads carried inside ForwardRequest.payload.
+message PlayerInfoRequest {
+    uint64 uid = 1;
+}
+
+message PlayerInfoResponse {
+    uint64 uid = 1;
+    string nickname = 2;
+    uint32 level = 3;
+    uint64 experience = 4;
+    string created_at = 5;
+}
+
+message HealthCheckRequest {
+    string gateway_id = 1;
+}
+
+message HealthCheckResponse {
+    bool healthy = 1;
+    string game_server_id = 2;
+    string message = 3;
+}
+
+service GameServerService {
+    rpc Forward(ForwardRequest) returns (ForwardResponse);
+    rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+
+message RegisterGameServerRequest {
+    string game_server_id = 1;
+    string endpoint = 2;
+    string instance_id = 3;
+}
+
+message RegisterGameServerResponse {
+    bool accepted = 1;
+    string message = 2;
+}
+
+message GameServerHeartbeatRequest {
+    string game_server_id = 1;
+    string endpoint = 2;
+    string instance_id = 3;
+    uint64 sequence = 4;
+}
+
+message GameServerHeartbeatResponse {
+    bool accepted = 1;
+    string message = 2;
+}
+
+service GatewayRegistryService {
+    rpc RegisterGameServer(RegisterGameServerRequest) returns (RegisterGameServerResponse);
+    rpc Heartbeat(GameServerHeartbeatRequest) returns (GameServerHeartbeatResponse);
+}

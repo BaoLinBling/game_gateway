@@ -1,23 +1,56 @@
 #pragma once
+
 #include <cstdint>
-#include <vector>
 #include <string>
+#include <vector>
 
 namespace network {
 
+#pragma pack(push, 1)
+
 struct PacketHeader {
-    uint32_t len;
-    uint16_t ver;
+
+    uint32_t magic;
+
+    uint16_t version;
+
     uint16_t cmd;
+
+    uint32_t seq;
+
+    uint32_t uid;
+
+    uint32_t length;
+
+    uint32_t checksum;
 };
+
+#pragma pack(pop)
 
 class Codec {
 public:
-    static constexpr size_t HEADER_SIZE = 8;
-    static constexpr size_t MAX_PAYLOAD = 65536;
 
-    static bool Decode(std::vector<char>& buffer, PacketHeader& header, std::string& payload);
-    static std::string Encode(uint16_t cmd, const std::string& payload);
+    static constexpr uint32_t kMagic =
+        0x12345678;
+
+    static constexpr uint16_t kVersion =
+        1;
+
+    static std::string Encode(
+        uint16_t cmd,
+        uint32_t seq,
+        uint32_t uid,
+        const std::string& payload);
+
+    static bool Decode(
+        std::vector<char>& buffer,
+        PacketHeader& header,
+        std::string& payload);
+
+private:
+
+    static uint32_t CalcChecksum(
+        const std::string& payload);
 };
 
 }

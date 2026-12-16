@@ -2,51 +2,78 @@
 
 namespace coroutine {
 
-ThreadPool::ThreadPool(size_t threads) {
-    for (size_t i = 0; i < threads; i++) {
-        workers_.emplace_back([this] { workerLoop(); });
+ThreadPool::ThreadPool(
+    size_t thread_num) {
+
+    for (size_t i = 0;
+         i < thread_num;
+         ++i) {
+
+        workers_.emplace_back(
+            [this]() {
+
+                WorkerLoop();
+            });
     }
 }
 
 ThreadPool::~ThreadPool() {
+
+    Stop();
+}
+
+void ThreadPool::Stop() {
+
     {
-        std::unique_lock<std::mutex> lock(mutex_);
+        std::unique_lock lock(
+            mutex_);
+
         stop_ = true;
     }
-    cv_.notify_all();
+
+    cond_.notify_all();
 
     for (auto& t : workers_) {
-        if (t.joinable()) t.join();
+
+        if (t.joinable()) {
+
+            t.join();
+        }
     }
 }
 
-void ThreadPool::submit(std::function<void()> task) {
-    {
-        std::unique_lock<std::mutex> lock(mutex_);
-        tasks_.push(std::move(task));
-    }
-    cv_.notify_one();
-}
+void ThreadPool::WorkerLoop() {
 
-void ThreadPool::workerLoop() {
     while (true) {
+
         std::function<void()> task;
 
         {
-            std::unique_lock<std::mutex> lock(mutex_);
-            cv_.wait(lock, [this] {
-                return stop_ || !tasks_.empty();
-            });
+            std::unique_lock lock(
+                mutex_);
 
-            if (stop_ && tasks_.empty()) return;
+            cond_.wait(
+                lock,
+                [this]() {
 
-            task = std::move(tasks_.front());
+                    return stop_
+                        || !tasks_.empty();
+                });
+
+            if (stop_
+                && tasks_.empty()) {
+
+                return;
+            }
+
+            task =
+                std::move(
+                    tasks_.front());
+
             tasks_.pop();
         }
 
-        if (task) {
-            task();
-        }
+        task();
     }
 }
 

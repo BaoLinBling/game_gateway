@@ -1,24 +1,44 @@
 #pragma once
+
+#include <cstdint>
 #include <string>
-#include <memory>
-#include "middleware/mysql/mysql_pool.h"
-#include "middleware/redis/redis_client.h"
+
 #include "middleware/kafka/kafka_producer.h"
+#include "middleware/mysql/mysql_pool.h"
 
-class LoginHandler {
+class LoginHandler
+{
 public:
-    LoginHandler();
+struct LoginResult
+{
+bool ok = false;
+uint64_t user_id = 0;
+std::string jwt;
+int err = 0;
+};
 
-    std::string handle(const std::string& req);
+explicit LoginHandler(KafkaProducer& kafka);
+
+LoginResult Login(
+    uint64_t user_id,
+    const std::string& phone,
+    const std::string& pwd);
 
 private:
-    std::string queryUserFromDb(const std::string& user);
-    std::string getSessionFromCache(const std::string& user);
-    void setSession(const std::string& user, const std::string& token);
-    std::string generateJwt(const std::string& user);
+struct UserCredential
+{
+uint64_t user_id = 0;
+std::string password;
+};
+
+bool queryUserFromDb(
+    const std::string& phone,
+    UserCredential& credential);
+
+// 生成 256 位密码学安全随机不透明 Token
+std::string generateJwt(uint64_t user_id);
 
 private:
-    MySQLPool& mysql_;
-    RedisClient redis_;
-    KafkaProducer kafka_;
+MySQLPool& mysql_;
+KafkaProducer& kafka_;
 };
