@@ -4,28 +4,29 @@
 
 ## 核心能力
 
-- TCP 长连接接入，自定义二进制包头和 Protobuf 消息体。
-- `ConnState` 与 `Session` 分离管理，支持 UID 绑定、重复登录置换、断线重连和 Kick。
-- Redis Session 持久化，使用版本化 CAS 更新状态，并通过 Pub/Sub 协调跨 Gateway Kick。
-- `MessageTask`、`MessageBus`、多 Lane `WorkerQueue` 和 `ResponseQueue` 组成异步任务处理链路。
-- GameServer 注册、实例身份校验、递增心跳和主动健康检查。
-- 新 Session 选择健康 GameServer；重连和后续业务请求固定使用 Session 中持久化的 `game_server_id`。
-- 通过 bRPC / Protobuf 异步转发游戏业务请求，GameServer 使用 Handler Registry 分发命令。
-- Prometheus 指标端点及 CSV 导出工具；独立固定尺寸内存池模块。
+- TCP 长连接接入，自定义二进制包头 + Protobuf 消息体，自带 Checksum 校验，单帧上限 64 KiB。
+- `ConnState` 与 `Session` 分离管理，支持 UID 绑定、重复登录置换、断线重连和主动 Kick。
+- Redis Session 持久化，版本化 CAS 更新状态，通过 Pub/Sub 实现跨 Gateway Kick 协调。
+- `MessageTask`、`MessageBus`、多 Lane `WorkerQueue`、`ResponseQueue` 构成异步任务链路；业务 Worker 与 IO EventLoop 隔离。
+- GameServer 动态注册、身份校验、递增心跳与主动健康检查。
+- 新 Session 选择健康节点；重连及后续请求固定使用 Session 持久化的 `game_server_id`。
+- bRPC 异步转发业务请求，GameServer 通过 Handler Registry 分发命令。
+- Prometheus 指标采集，覆盖连接、队列、RPC、节点、存储等维度。
+- 内置独立组件：固定尺寸内存池、TokenBucket 令牌桶、CircuitBreaker 熔断；限流、熔断组件暂未接入主请求链路。
 
 ## 技术栈
 
 | 分类 | 技术 |
 |---|---|
-| 语言与构建 | C++20、CMake |
+| 语言与构建 | C++20、CMake、GCC |
 | TCP 网络 | Muduo |
 | 协程模块 | libco、C++20 coroutine |
-| RPC / IDL | Apache bRPC、Protocol Buffers |
+| RPC / IDL | Apache bRPC 1.8.0、Protocol Buffers 3.21.12 |
 | 会话与缓存 | Redis、hiredis |
 | 关系型数据库 | MySQL、MariaDB Connector/C |
-| 消息系统 | Kafka、librdkafka |
-| 配置与日志 | yaml-cpp、spdlog、fmt |
-| 指标 | Prometheus exposition format |
+| 消息系统 | Kafka、librdkafka、ZooKeeper（仅 Kafka 依赖） |
+| 配置与日志 | yaml-cpp、spdlog、fmt、OpenSSL |
+| 指标 | Prometheus |
 | 测试 | GoogleTest、CTest、RPC Smoke、E2E、stress_client |
 
 ## 请求链路
@@ -48,8 +49,10 @@ flowchart TB
     GW[Gateway Metrics] --> PM[Prometheus]
 ```
 
-图中包含两类不同链路：普通业务请求在完成认证后按 Session 固定路由，经 bRPC 转发到 GameServer；登录、重连和 Kick 属于会话控制流程，主要操作 Session、Redis CAS 和跨 Gateway 通知，不是普通业务转发的必经步骤。登录和心跳命令还会检查连接状态及 Session 所有权。RPC 回调不直接操作客户端 Socket，而是通过 `ResponseQueue` 投递到连接所属的 Muduo EventLoop。模块交互、锁与队列语义见 [系统设计](docs/design.md)。
-本图为正常业务请求简化链路，不含 Kick、跨网关通知等会话控制分支，相关流程见 [系统设计](docs/design.md)。
+普通业务请求认证后按 Session 固定路由转发；登录、重连、Kick 属于会话控制流程，主要操作 Session、Redis CAS、跨网关通知，不属于业务转发主路径。RPC 回调不直接操作 Socket，响应统一投递到连接所属 EventLoop。完整状态机、同步模型与边界约束见 docs/design.md。
+
+## 性能摘要
+WSL2 环境压测验证可支撑上万连接接入；RPC 转发会显著增加 CPU 开销与请求延迟，高连接场景存在队列堆积瓶颈。全部测试环境、指标、快照与瓶颈分析详见 docs/perf.md。
 
 ## 代码目录
 
@@ -57,18 +60,18 @@ flowchart TB
 .
 ├── config/       # 应用配置
 ├── db/           # 数据库 schema
-├── deploy/       # Docker Compose 配置
-├── docs/         # 设计与性能文档
-├── include/      # 模块接口
-├── proto/        # Protobuf 定义
-├── scripts/      # 启动、停止、E2E 和压测脚本
+├── deploy/       # Docker Compose、Prometheus、Grafana 配置
+├── docs/         # 设计文档、性能报告
+├── include/      # 模块接口声明
+├── proto/        # Protobuf 协议定义
+├── scripts/      # 启动、停止、E2E、压测、监控脚本
 ├── src/          # Gateway、GameServer 和基础模块实现
 └── tests/        # Unit、Integration、RPC、E2E、Stress
 ```
 
 ## 快速构建
 
-项目使用 CMake 构建，基于 C++20。提供两种构建方式，分别用于日常开发调试和 Release 镜像构建。
+项目使用 CMake 构建，基于 C++20。提供两种构建模式：本地调试构建、Docker 多阶段 Release 构建。第三方源码（muduo、libco、gtest）需提前放置在 third_party/。
 
 ### 1. 本地源码构建（开发模式）
 
@@ -128,6 +131,18 @@ Release 模式使用镜像内部的 `/app/bin` 可执行文件，不挂载宿主
 
 构建 Release 镜像需要 Docker Buildx 和可用的网络环境，以获取 Dockerfile 中声明的构建依赖。
 
+## 端口一览
+
+| 端口 | 用途 |
+|---|---|
+| 8080 | Gateway TCP 客户端接入 |
+| 9090 | Gateway Prometheus /metrics |
+| 9000 | GameServer bRPC 服务 |
+| 9091 | Prometheus Web UI |
+| 3000 | Grafana Web UI |
+
+中间件端口（Redis / MySQL / Kafka / ZooKeeper）见 Compose 配置。
+
 ## 启动与部署
 
 Compose 会启动 Gateway、GameServer 和 Redis、MySQL、Kafka 等运行服务；当前 Kafka 部署还需要 ZooKeeper，但 Gateway 业务代码不直接连接 ZooKeeper。Compose 编排依赖不等于 Gateway 业务依赖。启动完整服务栈：
@@ -167,7 +182,7 @@ RUN_REDIS_INTEGRATION_TESTS=1 \
 ## 压测与监控
 
 ```bash
-./scripts/stress_test.sh 1000 1000 127.0.0.1 8080
+./scripts/stress_test.sh <connections> <heartbeat_ms> <ip> <port>
 ```
 
 参数顺序：`connections heartbeat_ms ip port uid_mode disconnect_mode delay_mode repeat_login_mode rpc_interval_ms`。`rpc_interval_ms=0` 时关闭 GameServer RPC 压测。完整测试参数、原始结果和 Prometheus 查询见 [性能测试报告](docs/perf.md)。
@@ -180,7 +195,18 @@ RUN_REDIS_INTEGRATION_TESTS=1 \
 | `http://127.0.0.1:9091` | Prometheus Web UI |
 | `export_gateway_metrics.py` | Prometheus Range Query 数据导出 |
 
-## 设计文档
+## 文档入口
 
 - [系统设计](docs/design.md)：模块职责、Session 与 Redis 并发控制、任务队列、节点路由、RPC 和故障边界。
-- [性能测试报告](docs/perf.md)：压测环境、指标口径、结果分析和后续优化方向。
+- [性能测试报告](docs/perf.md)：压测环境、指标口径、资源快照、延迟数据、瓶颈分析。
+
+## TODO
+
+- 链路可观测：TraceID / RequestID 上下文传播、OpenTelemetry 链路采集
+- 接入限流与熔断组件到主请求链路
+- Session 租约管理，清理孤立 ONLINE 会话
+
+## License
+
+MIT
+
