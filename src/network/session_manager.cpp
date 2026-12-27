@@ -57,8 +57,6 @@ SessionManager::Instance()
 
 
 // Constructor
-
-
 SessionManager::SessionManager()
 {
     gateway_id_ =
@@ -86,8 +84,6 @@ SessionManager::SessionManager()
 
 
 // Kick callback
-
-
 void SessionManager::SetKickCallback(
     KickCallback callback)
 {

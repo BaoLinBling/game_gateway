@@ -2,17 +2,17 @@ syntax = "proto3";
 
 package user;
 
-// =========================
+
 // UserService 定义
-// =========================
+
 service UserService {
   // 登录 RPC
   rpc Login (LoginRequest) returns (LoginResponse);
 }
 
-// =========================
+
 // 登录请求
-// =========================
+
 message LoginRequest {
   //string phone = 1;   // 手机号
   //string pwd   = 2;   // 密码（明文或加密后）
@@ -21,9 +21,9 @@ message LoginRequest {
   string pwd = 3;
 }
 
-// =========================
+
 // 登录响应
-// =========================
+
 message LoginResponse {
   bool ok        = 1;  // 是否成功
   uint64 user_id = 2;  // 用户ID

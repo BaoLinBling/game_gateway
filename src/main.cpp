@@ -3,11 +3,8 @@
 #include <muduo/net/TcpServer.h>
 #include <muduo/net/Buffer.h>
 #include <muduo/net/InetAddress.h>
-
 #include <brpc/server.h>
-
 #include "network/session_manager.h"
-
 #include <atomic>
 #include <chrono>
 #include <functional>
@@ -16,18 +13,15 @@
 #include <memory>
 #include <string>
 #include <utility>
-
 #include "common/config_manager.h"
 #include "common/context_holder.h"
 #include "common/logger.h"
 #include "common/request_context.h"
 #include "common/signal_handler.h"
 #include "common/trace.h"
-
 #include "middleware/breaker/circuit_breaker.h"
 #include "middleware/limiter/token_bucket.h"
 #include "middleware/monitor/prometheus.h"
-
 #include "network/server.h"
 #include "game_server/game_server_node_manager.h"
 #include "game_server/gateway_registry_service.h"

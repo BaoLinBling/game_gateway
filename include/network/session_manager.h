@@ -7,9 +7,7 @@
 #include <shared_mutex>
 #include <string>
 #include <unordered_map>
-
 #include <muduo/net/TcpConnection.h>
-
 #include "middleware/redis/redis_client.h"
 #include "network/session.h"
 
@@ -21,10 +19,7 @@ class SessionManager
 public:
 
     static SessionManager& Instance();
-
-
     // 登录
-
     std::shared_ptr<Session> Login(
         uint64_t uid,
         const std::string& jwt,
@@ -33,7 +28,6 @@ public:
 
 
     // 重连
-
     std::shared_ptr<Session> Reconnect(
         uint64_t uid,
         const std::string& jwt,
@@ -43,8 +37,7 @@ public:
 
     // 断线
     // 必须带当前连接
-    // 防止：
-    //   old connection A->new connection B 登录->Session(uid) = B->A 断开->错误地把 B 的 Session 清掉
+    // 防止 old connection A->new connection B 登录->Session(uid) = B->A 断开->错误地把 B 的 Session 清掉
     void OnDisconnect(
         uint64_t uid,
         const muduo::net::TcpConnectionPtr& conn);
@@ -59,7 +52,6 @@ public:
 
 
     // 踢人
-
     void Kick(
         uint64_t uid,
         const std::string& reason);
@@ -91,12 +83,9 @@ public:
 
 
     // Session 删除
-
-    //
     // 正常连接生命周期不应该直接调用
     // RemoveSession(uid) 删除当前 Session
     // 该接口保留给其他业务场景
-    //
     void RemoveSession(
         uint64_t uid);
 
@@ -109,8 +98,6 @@ public:
 
 
     // Kick callback
-
-    //
     // Callback receives the exact connection owned by the retired Session.
     // Server must not rediscover the target through uid_map_.
     using KickCallback =
@@ -147,7 +134,6 @@ private:
 
     // Redis
 
-
     bool SaveSessionToRedis(
         const Session& session);
 
@@ -157,8 +143,6 @@ private:
 
 
     // Cross gateway kick
-
-
     void PublishKick(
         uint64_t uid,
         const std::string& target_gateway,
