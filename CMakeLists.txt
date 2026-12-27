@@ -334,7 +334,6 @@ target_include_directories(brpc_client
     include
 )
 
-# 不要在这里单独把 protobuf 放在 brpc::brpc 前面
 # brpc::brpc 已经通过 INTERFACE_LINK_LIBRARIES 声明静态库依赖
 target_link_libraries(brpc_client
     PUBLIC
