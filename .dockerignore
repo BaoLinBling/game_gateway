@@ -3,6 +3,7 @@
 .git
 .gitignore
 
+
 # Host build artifacts
 /build
 /build/*
@@ -12,6 +13,7 @@
 /Makefile
 /build-docker
 /build-docker/*
+
 
 # Other generated outputs
 /bin
@@ -23,13 +25,16 @@
 *.so
 *.so.*
 
+
 # IDE
 .vscode
 .idea
 
+
 # Python
 __pycache__
 *.pyc
+
 
 # Runtime data: never include persistent data in image build context
 /deploy/mysql
@@ -40,6 +45,7 @@ __pycache__
 /deploy/prometheus/data
 /deploy/rocksdb
 /deploy/jemalloc
+
 
 # Temporary files
 *.tmp

@@ -1,5 +1,3 @@
-
-
 # Builder
 
 FROM ubuntu:24.04 AS builder
@@ -84,7 +82,6 @@ RUN mkdir -p /tmp/brpc-src \
 
 
 # Build game_gateway and game_server
-
 
 RUN cmake -S /app -B /app/build-docker \
         -DCMAKE_BUILD_TYPE=Release \

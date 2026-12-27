@@ -6,9 +6,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -fcoroutines")
 
-# --------------------------
+
 # 基础依赖
-# --------------------------
+
 find_package(Threads REQUIRED)
 find_package(Protobuf REQUIRED)
 find_package(yaml-cpp REQUIRED)
@@ -16,9 +16,9 @@ find_package(spdlog REQUIRED)
 find_package(fmt REQUIRED)
 find_package(OpenSSL REQUIRED)
 
-# --------------------------
+
 # Apache bRPC
-# --------------------------
+
 find_path(BRPC_INCLUDE_DIR
     NAMES brpc/channel.h
     PATHS
@@ -127,9 +127,9 @@ message(STATUS "bRPC library: ${BRPC_LIBRARY}")
 message(STATUS "gflags library: ${GFLAGS_LIBRARY}")
 message(STATUS "Protobuf library: ${Protobuf_LIBRARIES}")
 
-# --------------------------
+
 # GameServer RPC Protobuf
-# --------------------------
+
 
 protobuf_generate_cpp(
     GAME_SERVER_PROTO_SRCS
@@ -152,9 +152,9 @@ target_link_libraries(game_server_proto
     protobuf::libprotobuf
 )
 
-# --------------------------
+
 # 全局头文件和第三方库目录
-# --------------------------
+
 #include_directories(include)
 #include_directories(proto)
 #include_directories(third_party/libco)
@@ -162,14 +162,14 @@ target_link_libraries(game_server_proto
 include_directories(include)
 include_directories(proto)
 
-# --------------------------
+
 # libco
-# --------------------------
+
 add_subdirectory(third_party/libco EXCLUDE_FROM_ALL)
 
-# --------------------------
+
 # 公共基础库
-# --------------------------
+
 add_library(signal_handler src/common/signal_handler.cpp)
 target_include_directories(signal_handler PUBLIC include)
 
@@ -183,9 +183,9 @@ target_include_directories(config_manager PUBLIC include)
 target_include_directories(context_holder PUBLIC include)
 target_include_directories(trace PUBLIC include)
 
-# --------------------------
+
 # 公共配置模块
-# --------------------------
+
 add_library(common_config
     src/common/config.cpp
     src/config/config.cpp
@@ -197,25 +197,25 @@ add_library(logger src/common/logger.cpp)
 target_link_libraries(logger spdlog::spdlog)
 target_include_directories(logger PUBLIC include)
 
-# --------------------------
+
 # 限流模块
-# --------------------------
+
 add_library(limiter
     src/middleware/limiter/token_bucket.cpp
 )
 target_include_directories(limiter PUBLIC include)
 
-# --------------------------
+
 # 熔断模块
-# --------------------------
+
 add_library(breaker
     src/middleware/breaker/circuit_breaker.cpp
 )
 target_include_directories(breaker PUBLIC include)
 
-# --------------------------
+
 # UDP 服务模块
-# --------------------------
+
 add_library(udp
     src/network/udp/udp_server.cpp
 )
@@ -223,9 +223,9 @@ add_library(udp
 target_include_directories(udp PUBLIC include)
 target_link_libraries(udp hiredis Threads::Threads)
 
-# --------------------------
+
 # 网络模块
-# --------------------------
+
 add_library(network
     src/network/server.cpp
     src/network/codec.cpp
@@ -262,9 +262,9 @@ target_link_libraries(network
     atomic
 )
 
-# --------------------------
+
 # 协程模块
-# --------------------------
+
 add_library(coroutine
     src/coroutine/thread_pool.cpp
     src/coroutine/coroutine_scheduler.cpp
@@ -284,9 +284,9 @@ target_link_libraries(coroutine
     ${CMAKE_DL_LIBS}
 )
 
-# --------------------------
+
 # 内存池模块
-# --------------------------
+
 add_library(memory
     src/memory/memory_pool.cpp
 )
@@ -294,9 +294,9 @@ add_library(memory
 target_include_directories(memory PUBLIC include)
 target_link_libraries(memory Threads::Threads)
 
-# --------------------------
+
 # 中间件
-# --------------------------
+
 add_library(mysql_pool
     src/middleware/mysql/mysql_pool.cpp
     src/middleware/mysql/mysql_conn.cpp
@@ -322,9 +322,9 @@ add_library(kafka_producer
 
 target_link_libraries(kafka_producer rdkafka)
 
-# --------------------------
+
 # bRPC 客户端
-# --------------------------
+
 add_library(brpc_client
     src/middleware/brpc/brpc_client.cpp
 )
@@ -342,9 +342,9 @@ target_link_libraries(brpc_client
     Threads::Threads
 )
 
-# --------------------------
+
 # 独立 GameServer RPC 服务端
-# --------------------------
+
 
 add_library(game_server_rpc_client
     src/game_server/game_server_client.cpp
@@ -387,9 +387,9 @@ target_link_libraries(game_server
     Threads::Threads
 )
 
-# --------------------------
+
 # 登录业务
-# --------------------------
+
 add_library(business_login
     src/business/login/login_handler.cpp
 )
@@ -411,9 +411,9 @@ target_link_libraries(business_login
     OpenSSL::Crypto
 )
 
-# --------------------------
+
 # Gateway 主程序
-# --------------------------
+
 add_executable(game_gateway
     src/main.cpp
     src/game_server/gateway_registry_service.cpp
@@ -439,9 +439,9 @@ target_link_libraries(game_gateway
     Threads::Threads
 )
 
-# --------------------------
+
 # 测试
-# --------------------------
+
 enable_testing()
 
 add_subdirectory(third_party/googletest EXCLUDE_FROM_ALL)
@@ -503,9 +503,9 @@ set_tests_properties(redis_session_tests PROPERTIES
     TIMEOUT 30
 )
 
-# --------------------------
+
 # 性能测试
-# --------------------------
+
 add_executable(full_benchmark
     tests/benchmark/full_benchmark.cpp
 )
@@ -515,9 +515,9 @@ target_link_libraries(full_benchmark
     Threads::Threads
 )
 
-# --------------------------
+
 # 心跳客户端
-# --------------------------
+
 add_executable(heartbeat_client
     tests/client/heartbeat_client.cpp
 )
@@ -530,9 +530,9 @@ target_link_libraries(heartbeat_client
     fmt::fmt
 )
 
-# --------------------------
+
 # 压测客户端
-# --------------------------
+
 add_executable(stress_client
     tests/stress/stress_client.cpp
     tests/stress/client_conn.cpp
@@ -551,9 +551,9 @@ target_link_libraries(stress_client
     signal_handler
 )
 
-# --------------------------
+
 # GameServer RPC 连通性测试
-# --------------------------
+
 
 add_executable(game_server_rpc_smoke
     tests/rpc/game_server_rpc_smoke.cpp
@@ -580,9 +580,9 @@ target_link_libraries(game_server_node_manager_smoke
     Threads::Threads
 )
 
-# --------------------------
+
 # GameServerRouter 路由一致性测试
-# --------------------------
+
 add_executable(game_server_router_smoke
     tests/rpc/game_server_router_smoke.cpp
 )
@@ -591,9 +591,9 @@ target_link_libraries(game_server_router_smoke
 )
 
 
-# --------------------------
+
 # Gateway Registry RPC 注册/心跳测试
-# --------------------------
+
 add_executable(game_server_registry_smoke
     tests/rpc/game_server_registry_smoke.cpp
     src/game_server/gateway_registry_service.cpp
