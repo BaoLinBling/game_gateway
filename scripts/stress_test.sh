@@ -13,6 +13,7 @@ use the retired raw-string Python socket test.
 USAGE
 }
 
+
 if (($# == 1)) && [[ "$1" == "-h" || "$1" == "--help" ]]; then usage; exit 0; fi
 if (($# < 4 || $# > 9)); then usage >&2; exit 2; fi
 if [[ ! -x "$CLIENT" ]]; then

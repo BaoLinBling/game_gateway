@@ -10,6 +10,7 @@ docker compose version >/dev/null 2>&1 || {
   exit 1
 }
 
+
 echo "[STOP] stopping Game Gateway stack (containers and persistent data are retained)"
 docker compose -f "$COMPOSE_FILE" stop
 echo "[STOP] stopped; no containers, volumes, or bind-mounted data were removed"

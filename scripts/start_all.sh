@@ -22,7 +22,6 @@ if ! docker network inspect "$NETWORK_NAME" >/dev/null 2>&1; then
   echo "[START] creating external Docker network: $NETWORK_NAME"
   docker network create "$NETWORK_NAME" >/dev/null
 fi
-
 echo "[START] starting Game Gateway stack"
 docker compose -f "$COMPOSE_FILE" up -d --build
 echo "[START] stack started; inspect with: docker compose -f deploy/docker-compose.yml ps"

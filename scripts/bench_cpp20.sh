@@ -16,6 +16,5 @@ if [[ -s "$OUTPUT" ]]; then
 else
   cp "$TMP_OUTPUT" "$OUTPUT"
 fi
-
 cat "$TMP_OUTPUT"
 echo "[BENCH] appended result to: $OUTPUT"

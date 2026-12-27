@@ -14,5 +14,4 @@ TOTAL=20000
 echo "[info] concurrency=$CONCURRENCY, total=$TOTAL"
 
 python3 tests/e2e/e2e_concurrency.py
-
 echo "[done] performance test finished"
