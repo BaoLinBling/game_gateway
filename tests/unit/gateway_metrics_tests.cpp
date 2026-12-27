@@ -1,5 +1,4 @@
 #include "middleware/monitor/prometheus.h"
-
 #include <gtest/gtest.h>
 
 TEST(GatewayMetrics, ExportsRpcAndGameServerMetrics) {

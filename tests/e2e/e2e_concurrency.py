@@ -26,6 +26,7 @@ def run_test():
         threads.append(t)
     for t in threads:
         t.join()
+        
 
 if __name__ == "__main__":
     pid = int(open("build/gateway.pid").read().strip())

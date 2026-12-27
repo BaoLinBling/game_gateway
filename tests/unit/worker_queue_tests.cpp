@@ -1,5 +1,4 @@
 #include <gtest/gtest.h>
-
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -11,11 +10,8 @@
 #include <thread>
 #include <utility>
 #include <vector>
-
 #include <unistd.h>
-
 #include <muduo/net/EventLoop.h>
-
 #include "middleware/redis/redis_client.h"
 #include "network/response_queue.h"
 #include "network/worker_queue.h"

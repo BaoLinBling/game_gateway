@@ -1,10 +1,8 @@
 #include "game_server.pb.h"
 #include "game_server/game_server_client.h"
 #include "game_server/game_commands.h"
-
 #include <brpc/channel.h>
 #include <brpc/controller.h>
-
 #include <chrono>
 #include <future>
 #include <iostream>

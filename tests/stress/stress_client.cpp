@@ -26,6 +26,7 @@
 #include "stress_protocol.h"
 #include "stress_stat.h"
 
+
 //bool SendGameRpc(ClientConn& c, int interval_ms);
 void CheckGameRpcTimeouts(ClientConn& c, int timeout_ms);
 double CalcRpcP99Ms();

@@ -18,7 +18,6 @@ struct SimpleTask {
 SimpleTask foo() {
     co_return;
 }
-
 int main() {
     const int N = 10000;
     auto start = std::chrono::high_resolution_clock::now();

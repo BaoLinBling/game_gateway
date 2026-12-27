@@ -47,12 +47,6 @@
 //     ClientConn& c,
 //     uint64_t uid)
 // {
-//     /*
-//      * Connect() 只负责创建新的 socket
-//      *
-//      * 如果旧 fd 还存在，
-//      * 调用方必须先清理
-//      */
 //     int fd = socket(
 //         AF_INET,
 //         SOCK_STREAM,

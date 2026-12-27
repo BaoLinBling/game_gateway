@@ -1,6 +1,5 @@
 #ifndef TESTS_STRESS_STRESS_PROTOCOL_H
 #define TESTS_STRESS_STRESS_PROTOCOL_H
-
 #include <atomic>
 #include <deque>
 #include <mutex>

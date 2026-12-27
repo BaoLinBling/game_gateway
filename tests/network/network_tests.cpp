@@ -1,5 +1,4 @@
 #include <gtest/gtest.h>
-
 #include <cerrno>
 #include <cstdint>
 #include <fcntl.h>

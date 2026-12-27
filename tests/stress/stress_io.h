@@ -4,7 +4,6 @@
 #include <atomic>
 #include <string>
 #include <unordered_map>
-
 #include "client_conn.h"
 
 extern std::string g_server_ip;

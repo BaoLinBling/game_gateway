@@ -3,7 +3,6 @@ import time
 
 def collect(pid, duration=30):
     p = psutil.Process(pid)
-
     mem_peak = 0
     fd_peak = 0
 

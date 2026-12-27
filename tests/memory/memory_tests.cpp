@@ -1,7 +1,5 @@
 #include <gtest/gtest.h>
-
 #include "memory/memory_pool.h"
-
 #include <array>
 #include <atomic>
 #include <cstddef>

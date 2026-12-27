@@ -16,6 +16,7 @@ void FakeWork() {
     (void)value;
 }
 
+
 int RunSchedulerTest() {
     auto& scheduler = AdvancedScheduler::instance();
     const auto start = std::chrono::steady_clock::now();

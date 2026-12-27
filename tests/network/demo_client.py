@@ -8,6 +8,7 @@ def build_packet(cmd, payload: bytes):
     length = 8 + len(payload)
     return struct.pack(">IHH", length, 1, cmd) + payload
 
+
 s = socket.socket()
 s.connect((HOST, PORT))
 payload = b"hello_login"

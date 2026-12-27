@@ -3,12 +3,10 @@
 #include "network/cmd.h"
 #include "network/codec.h"
 #include "user_service.pb.h"
-
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <unistd.h>
-
 #include <chrono>
 #include <cstdint>
 #include <cstring>

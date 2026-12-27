@@ -1,7 +1,6 @@
 #include "game_server/game_commands.h"
 #include "game_server/game_server_service.h"
 #include "game_server/handler/player_info_handler.h"
-
 #include <brpc/controller.h>
 #include <gtest/gtest.h>
 

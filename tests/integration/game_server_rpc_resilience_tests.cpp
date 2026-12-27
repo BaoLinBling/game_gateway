@@ -1,9 +1,7 @@
 #include "game_server/game_server_client.h"
-
 #include <brpc/closure_guard.h>
 #include <brpc/server.h>
 #include <gtest/gtest.h>
-
 #include <chrono>
 #include <future>
 #include <memory>

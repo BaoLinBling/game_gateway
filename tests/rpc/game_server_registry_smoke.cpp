@@ -1,6 +1,5 @@
 #include "game_server/gateway_registry_service.h"
 #include "game_server/game_server_node_manager.h"
-
 #include <brpc/channel.h>
 #include <brpc/controller.h>
 #include <brpc/server.h>

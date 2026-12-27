@@ -1,14 +1,11 @@
 #include <gtest/gtest.h>
-
 #include <atomic>
 #include <cstdint>
 #include <cstdlib>
 #include <string>
 #include <thread>
 #include <vector>
-
 #include <unistd.h>
-
 #include "middleware/redis/redis_client.h"
 
 namespace {
