@@ -8,7 +8,6 @@ jwt:
 # 网络配置
 
 network:
-  #port: 9000 # 网关程序 在容器内部 监听9000端口
   port: 8080
   byte_order: "big_endian"   # length字段统一使用网络字节序
 
@@ -48,7 +47,6 @@ perf:
   target_qps: 10000
 
 
-
 gateway:
   gateway_id: "gw-1"
 
@@ -62,12 +60,11 @@ breaker_open: 5000
 # 日志 spdlog 配置
 
 log:
-  level: info          # 可选: trace, debug, info, warn, error, critical
+  level: info          # 可选 trace, debug, info, warn, error, critical
   file: "/app/logs/gateway.log"
   max_size: 10485760   # 单个日志文件上限10MB
   max_files: 5         # 最多保留5个轮转日志
   console: true        # 输出控制台，docker logs可查看
-
 
 
 # Gateway -> GameServer RPC 节点配置

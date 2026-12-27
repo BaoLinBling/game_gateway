@@ -1,6 +1,5 @@
--- =========================
+
 -- sessions 表
--- =========================
 CREATE TABLE IF NOT EXISTS sessions (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY COMMENT '自增ID',
 

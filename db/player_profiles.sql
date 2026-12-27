@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS player_profiles (
     uid BIGINT UNSIGNED NOT NULL PRIMARY KEY,
     nickname VARCHAR(64) NOT NULL,
