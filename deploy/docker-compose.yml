@@ -108,7 +108,7 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
-    image: game_gateway_img   # 使用刚手动build好、预装全部依赖的镜像
+    image: game_gateway_img   
     container_name: game_gateway
     ulimits:
       nofile:
@@ -118,16 +118,8 @@ services:
       - 8080:8080
       - 9090:9090
     working_dir: /app/build
-    #depends_on:
-      #- mysql
-      #- redis
-      #- zookeeper
-      #- kafka
+    
     volumes:
-      # 配置挂载：宿主机项目config/dev.yaml挂载到容器内/app/config/dev.yaml
-      #- ../config/dev.yaml:/app/config/dev.yaml
-      #程序在build目录执行直接读取到dev.yaml
-      #- ../config/dev.yaml:/app/build/dev.yaml
       # 挂载整个config目录
       - ../config:/app/config
       # 日志目录挂载，宿主机直接读取logs/gateway.log
@@ -139,9 +131,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-        #condition: service_started
       zookeeper:
-        #condition: service_started
         condition: service_healthy
       kafka:
         condition: service_healthy
