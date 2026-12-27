@@ -3,6 +3,7 @@ PROCESS="game_gateway"
 PORT=8080
 INTERVAL=1
 
+
 while true; do
     clear
     PID=$(pgrep "$PROCESS")
