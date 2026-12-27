@@ -6,7 +6,7 @@ gateway_fallback.log
 # 第三方依赖
 third_party/
 
-# Docker 中间件运行数据（保留 docker-compose.yml）
+# Docker 中间件运行数据
 deploy/mysql/
 deploy/redis/
 deploy/zookeeper/
@@ -33,3 +33,6 @@ __pycache__/
 # IDE
 .vscode/
 .idea/
+
+bin/
+logs/
