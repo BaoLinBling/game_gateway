@@ -6,7 +6,6 @@
 #include <vector>
 #include "middleware/monitor/prometheus.h"
 #include <openssl/rand.h>
-
 #include "common/logger.h"
 
 namespace

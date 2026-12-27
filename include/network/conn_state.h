@@ -17,6 +17,7 @@ enum class ConnState {
     KICKED,          // 被顶号
 
     CLOSED           // 已关闭
+    
 };
 
 }

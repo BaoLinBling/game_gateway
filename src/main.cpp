@@ -299,4 +299,5 @@ int main() {
     Logger::get()->info("Server shutdown complete");
 
     return 0;
+    
 }

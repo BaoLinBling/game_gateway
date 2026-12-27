@@ -1,6 +1,5 @@
 
 #include "middleware/brpc/brpc_client.h"
-
 #include <utility>
 
 bool BrpcClient::Init(

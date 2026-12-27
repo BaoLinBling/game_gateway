@@ -17,6 +17,7 @@
 #include <unistd.h>
 #include "game_server.pb.h"
 
+
 int main(int argc, char* argv[]) {
     const std::string config_path = "/app/config/dev.yaml";
     ConfigManager::instance().load(config_path);

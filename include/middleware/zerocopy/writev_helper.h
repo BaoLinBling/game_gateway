@@ -10,6 +10,5 @@ inline ssize_t writev_send(int fd, const std::string& head, const std::string& b
 
     iov[1].iov_base = (void*)body.data();
     iov[1].iov_len = body.size();
-
     return writev(fd, iov, 2);
 }

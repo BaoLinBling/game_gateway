@@ -6,6 +6,7 @@
 #include <ctime>
 
 class MySQLConn {
+    
 public:
     MySQLConn();
     ~MySQLConn();

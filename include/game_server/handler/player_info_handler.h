@@ -1,8 +1,6 @@
 #pragma once
-
 #include <functional>
 #include <string>
-
 #include "game_server/game_handler_registry.h"
 
 namespace gameserver {

@@ -1,6 +1,7 @@
 syntax = "proto3";
 package udp;
 
+
 message UdpMessage {
     string uid = 1;
     uint32 seq = 2;

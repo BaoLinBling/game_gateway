@@ -2,6 +2,7 @@
 #include <atomic>
 #include <functional>
 
+
 class SignalHandler {
 public:
     static void init(std::function<void()> cb);

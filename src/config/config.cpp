@@ -93,6 +93,7 @@ bool LoadConfig(const std::string& path) {
     }
 }
 
+
 AppConfig& GetConfig() {
     return g_config;
 }

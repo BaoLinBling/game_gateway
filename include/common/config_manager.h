@@ -1,6 +1,4 @@
-
 #pragma once
-
 #include <atomic>
 #include <cstddef>
 #include <shared_mutex>
@@ -39,7 +37,6 @@ struct KafkaConfig
 // Docker Compose 网络中的 Kafka 服务名
 // 如果 dev.yaml 没有配置，则默认使用 deploy_kafka:9092
 std::string bootstrap_servers = "deploy_kafka:9092";
-
 std::string topic = "gateway_logs";
 
 };

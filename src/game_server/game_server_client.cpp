@@ -1,9 +1,7 @@
 #include "game_server/game_server_client.h"
 #include "game_server/endpoint_resolver.h"
-
 #include <brpc/controller.h>
 #include <google/protobuf/stubs/callback.h>
-
 #include <utility>
 
 namespace game_server {

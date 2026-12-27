@@ -9,7 +9,6 @@
 #include <openssl/rand.h>
 #include "middleware/monitor/prometheus.h"
 #include <spdlog/spdlog.h>
-
 #include "common/config.h"
 #include "network/cmd.h"
 #include "network/codec.h"

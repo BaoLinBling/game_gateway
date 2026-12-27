@@ -21,7 +21,6 @@ message LoginRequest {
   string pwd = 3;
 }
 
-
 // 登录响应
 
 message LoginResponse {

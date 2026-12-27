@@ -424,7 +424,7 @@ private:
     std::shared_mutex sub_mutex_;
      /*
         当前已经订阅的频道
-        Redis断线以后：依靠这个集合恢复订阅
+        Redis断线以后依靠这个集合恢复订阅
     */
     std::unordered_set<std::string>
         subscribed_channels_;
@@ -497,7 +497,7 @@ private:
 
     mutable std::mutex pipeline_mutex_;
     /*
-    为什么必须 mutable，因为这些 mutex 不是业务状态，它们是“线程同步工具”，const 函数只是“逻辑只读”，但允许锁，所以 industry rule：mutex / atomic / cache lock → 必须 mutable
+    这些 mutex 不是业务状态，它们是线程同步工具，const 函数只是逻辑只读，但允许锁，所以 industry rule：mutex / atomic / cache lock 必须 mutable
     */
 
     bool pipeline_mode_=false;

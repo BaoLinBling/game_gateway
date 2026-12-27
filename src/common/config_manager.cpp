@@ -1,9 +1,6 @@
-
 #include "common/config_manager.h"
 #include "common/logger.h"
-
 #include <yaml-cpp/yaml.h>
-
 #include <chrono>
 #include <iostream>
 #include <mutex>

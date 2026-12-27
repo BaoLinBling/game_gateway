@@ -1,12 +1,8 @@
-
 #include "network/connection.h"
-
 #include <algorithm>
 #include <mutex>
 #include <utility>
-
 #include <spdlog/spdlog.h>
-
 #include "middleware/monitor/prometheus.h"
 #include "network/cmd.h"
 #include "network/session_manager.h"

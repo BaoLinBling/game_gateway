@@ -67,6 +67,7 @@ private:
     std::atomic<std::size_t> active_{0};
     std::mutex shutdown_mutex_;
     bool shutdown_complete_{false};
+    
 };
 
 }  // namespace network

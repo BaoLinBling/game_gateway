@@ -1,4 +1,5 @@
 #include "middleware/limiter/token_bucket.h"
+#include <algorithm>
 
 TokenBucket::TokenBucket(int qps, int burst)
     : qps_(qps), burst_(burst), tokens_(burst) {
@@ -18,7 +19,8 @@ void TokenBucket::refill() {
     }
 }
 
-bool TokenBucket::allow() {
+bool TokenBucket::allow() 
+{
     std::lock_guard<std::mutex> lock(mtx_);
     refill();
 

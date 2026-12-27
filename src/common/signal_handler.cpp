@@ -20,6 +20,7 @@ void SignalHandler::init(std::function<void()> cb) {
     signal(SIGTERM, handleSignal);
 }
 
+
 bool SignalHandler::isStopping() {
     return stop_.load();
 }

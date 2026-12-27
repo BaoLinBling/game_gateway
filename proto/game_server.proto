@@ -72,6 +72,7 @@ message GameServerHeartbeatResponse {
     string message = 2;
 }
 
+
 service GatewayRegistryService {
     rpc RegisterGameServer(RegisterGameServerRequest) returns (RegisterGameServerResponse);
     rpc Heartbeat(GameServerHeartbeatRequest) returns (GameServerHeartbeatResponse);

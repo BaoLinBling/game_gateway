@@ -1,6 +1,7 @@
 #include "common/config.h"
 #include <yaml-cpp/yaml.h>
 
+
 Config& Config::instance() {
     static Config inst;
     return inst;

@@ -1,8 +1,6 @@
 #pragma once
-
 #include <memory>
 #include <string>
-
 #include "game_server/game_server_client.h"
 
 namespace game_server {

@@ -2,7 +2,6 @@
 #include <functional>
 
 namespace coroutine {
-
 class CoroutineScheduler {
 public:
     static void init();

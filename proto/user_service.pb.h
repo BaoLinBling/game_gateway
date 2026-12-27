@@ -43,6 +43,7 @@ PROTOBUF_NAMESPACE_CLOSE
 struct TableStruct_user_5fservice_2eproto {
   static const uint32_t offsets[];
 };
+
 extern const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_user_5fservice_2eproto;
 namespace user {
 class DuplicateLoginResponse;

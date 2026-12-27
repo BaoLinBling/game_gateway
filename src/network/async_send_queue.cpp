@@ -101,7 +101,6 @@ void AsyncSendQueue::Flush() {
 
 size_t AsyncSendQueue::PendingBytes()
     const {
-
     return pending_bytes_;
 }
 

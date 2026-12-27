@@ -1,10 +1,8 @@
 
 #pragma once
-
 #include <atomic>
 #include <mutex>
 #include <string>
-
 #include <brpc/channel.h>
 
 class BrpcClient final {

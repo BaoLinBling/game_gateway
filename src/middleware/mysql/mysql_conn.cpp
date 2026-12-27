@@ -14,7 +14,8 @@ MySQLConn::~MySQLConn() {
 }
 
 
-//
+//Connect
+
 bool MySQLConn::connect(const std::string& host,
                         int port,
                         const std::string& user,

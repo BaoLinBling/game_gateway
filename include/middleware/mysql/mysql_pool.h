@@ -1,7 +1,5 @@
 #pragma once
-
 #include "middleware/mysql/mysql_conn.h"
-
 #include <atomic>
 #include <condition_variable>
 #include <cstddef>

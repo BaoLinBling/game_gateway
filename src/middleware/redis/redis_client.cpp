@@ -2344,6 +2344,6 @@ void RedisClient::DispatchLoop()
         }
     }
 
-    SPDLOG_INFO(
-        "Redis DispatchLoop stopped");
+    SPDLOG_INFO("Redis DispatchLoop stopped");
+
 }

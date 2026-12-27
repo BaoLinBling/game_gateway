@@ -48,4 +48,5 @@ void CircuitBreaker::checkState() {
         fail_ = 0;
         start_ = now;
     }
+    
 }

@@ -1,9 +1,6 @@
 #include "middleware/kafka/kafka_producer.h"
-
 #include "common/config_manager.h"
-
 #include <librdkafka/rdkafka.h>
-
 #include <cstring>
 
 namespace

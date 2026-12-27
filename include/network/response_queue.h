@@ -37,7 +37,6 @@ static std::size_t Pending() noexcept;
 
 // 指定 EventLoop 的待处理回调数
 static std::size_t Pending(muduo::net::EventLoop* loop) noexcept;
-
 };
 
 }  // namespace network

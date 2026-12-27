@@ -1,8 +1,6 @@
 #pragma once
-
 #include <cstdint>
 #include <string>
-
 #include "middleware/kafka/kafka_producer.h"
 #include "middleware/mysql/mysql_pool.h"
 

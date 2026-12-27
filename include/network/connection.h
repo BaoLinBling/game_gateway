@@ -37,7 +37,6 @@ public:
     void Shutdown();
     bool SendPacket(std::string&& packet);
 
-
 public:
 
     void BindUid(uint64_t uid);

@@ -3,6 +3,7 @@
 #include <spdlog/spdlog.h>
 #include "common/config_manager.h"
 
+
 class Logger {
 public:
     static void init(const LogConfig& cfg);

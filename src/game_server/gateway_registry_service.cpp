@@ -1,5 +1,4 @@
 #include "game_server/gateway_registry_service.h"
-
 #include <brpc/closure_guard.h>
 
 #include <iostream>

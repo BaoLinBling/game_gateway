@@ -1,7 +1,5 @@
 #include "game_server/game_server_node_manager.h"
-
 #include <yaml-cpp/yaml.h>
-
 #include <algorithm>
 #include <exception>
 #include <iostream>

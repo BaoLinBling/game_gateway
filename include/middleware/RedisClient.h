@@ -3,7 +3,6 @@
 #include <hiredis/hiredis.h>
 #include <string>
 #include <co_routine.h>
-
 class RedisClient {
 public:
     static RedisClient& instance() {

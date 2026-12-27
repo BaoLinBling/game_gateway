@@ -6,9 +6,7 @@
 #include <mutex>
 #include <unordered_map>
 #include <utility>
-
 #include <spdlog/spdlog.h>
-
 #include "middleware/monitor/prometheus.h"
 
 namespace network {

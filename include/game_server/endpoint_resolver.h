@@ -1,10 +1,8 @@
 
 #pragma once
-
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <sys/socket.h>
-
 #include <charconv>
 #include <memory>
 #include <string>

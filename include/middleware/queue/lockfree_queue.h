@@ -3,6 +3,7 @@
 
 template<typename T>
 class LockFreeQueue {
+    
 public:
     LockFreeQueue(size_t size = 1024) : q_(size) {}
 

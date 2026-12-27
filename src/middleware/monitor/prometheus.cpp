@@ -1,5 +1,4 @@
 #include "middleware/monitor/prometheus.h"
-
 #include <array>
 #include <cstddef>
 #include <sstream>

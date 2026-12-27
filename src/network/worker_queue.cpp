@@ -1,9 +1,7 @@
 #include "network/worker_queue.h"
-
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
-
 #include <spdlog/spdlog.h>
 
 namespace network {

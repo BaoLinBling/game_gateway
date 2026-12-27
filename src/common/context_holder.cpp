@@ -6,6 +6,7 @@ void ContextHolder::set(RequestContext* ctx) {
     ctx_ = ctx;
 }
 
+
 RequestContext* ContextHolder::get() {
     return ctx_;
 }

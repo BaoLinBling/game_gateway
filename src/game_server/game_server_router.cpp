@@ -1,5 +1,4 @@
 #include "game_server/game_server_router.h"
-
 #include "game_server/game_server_node_manager.h"
 
 namespace game_server {

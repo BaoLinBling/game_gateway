@@ -1,9 +1,6 @@
-
 #pragma once
-
 #include <cstdint>
 #include <string>
-
 #include "game_server.pb.h"
 #include "game_server/game_handler_registry.h"
 #include "game_server/handler/player_info_handler.h"

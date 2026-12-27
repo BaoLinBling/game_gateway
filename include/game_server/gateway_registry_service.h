@@ -1,5 +1,4 @@
 #pragma once
-
 #include "game_server.pb.h"
 
 namespace gameserver {

@@ -22,5 +22,6 @@ public:
     }
 
 private:
+
     std::queue<std::coroutine_handle<>> queue_;
 };

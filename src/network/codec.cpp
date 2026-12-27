@@ -1,9 +1,6 @@
 #include "network/codec.h"
-
 #include <arpa/inet.h>
-
 #include <cstring>
-
 #include <spdlog/spdlog.h>
 
 namespace network {

@@ -1,10 +1,8 @@
 #include "network/message_bus.h"
-
 #include <cstdint>
 #include <functional>
 #include <stdexcept>
 #include <utility>
-
 #include <spdlog/spdlog.h>
 
 namespace network {

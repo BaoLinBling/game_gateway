@@ -1,10 +1,8 @@
 #pragma once
-
 #include <atomic>
 #include <cstddef>
 #include <functional>
 #include <memory>
-
 #include "network/message_task.h"
 #include "network/worker_queue.h"
 
@@ -25,7 +23,7 @@ public:
     MessageBus& operator=(const MessageBus&) = delete;
 
     bool Publish(MessageTask task);
-    //void Shutdown(bool drain = true);
+    // void Shutdown(bool drain = true);
     // 必须从非 MessageBus 工作线程调用
     // 返回 true 表示底层 WorkerQueue 已完成关停
     bool Shutdown(bool drain = true);

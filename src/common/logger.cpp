@@ -3,6 +3,7 @@
 #include <spdlog/sinks/rotating_file_sink.h>
 #include <filesystem>
 
+
 std::shared_ptr<spdlog::logger> Logger::logger_ = nullptr;
 
 spdlog::level::level_enum Logger::strToLevel(const std::string& s)

@@ -1,11 +1,9 @@
 #pragma once
-
 #include <cstdint>
 #include <functional>
 #include <mutex>
 #include <string>
 #include <unordered_map>
-
 #include "game_server.pb.h"
 
 namespace gameserver {

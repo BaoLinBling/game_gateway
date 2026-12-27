@@ -1,5 +1,4 @@
 #include "game_server/handler/player_info_handler.h"
-
 #include "game_server/game_commands.h"
 #include "middleware/mysql/mysql_pool.h"
 

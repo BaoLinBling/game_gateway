@@ -1,8 +1,6 @@
 #include "middleware/mysql/mysql_pool.h"
-
 #include "common/config_manager.h"
 #include "common/logger.h"
-
 #include <chrono>
 #include <ctime>
 #include <exception>

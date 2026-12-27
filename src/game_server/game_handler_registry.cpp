@@ -1,5 +1,4 @@
 #include "game_server/game_handler_registry.h"
-
 #include <exception>
 #include <utility>
 

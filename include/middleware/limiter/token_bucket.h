@@ -4,6 +4,7 @@
 #include <mutex>
 
 class TokenBucket {
+    
 public:
     TokenBucket(int qps, int burst);
 

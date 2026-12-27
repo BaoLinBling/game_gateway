@@ -1,5 +1,4 @@
 #pragma once
-
 #include <cstdlib>
 
 // Legacy compatibility wrapper. The old implementation exposed global

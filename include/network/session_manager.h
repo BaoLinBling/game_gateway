@@ -1,5 +1,4 @@
 #pragma once
-
 #include <atomic>
 #include <functional>
 #include <memory>
@@ -124,8 +123,6 @@ private:
 
 
     // Session map
-
-
     bool AddSession(
         const std::shared_ptr<Session>& session);
 
@@ -133,7 +130,6 @@ private:
 
 
     // Redis
-
     bool SaveSessionToRedis(
         const Session& session);
 

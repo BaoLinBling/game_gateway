@@ -8,7 +8,6 @@
 #include <atomic>
 
 namespace coroutine_cpp20 {
-
 class AdvancedScheduler {
 public:
     AdvancedScheduler(int thread_num = std::thread::hardware_concurrency());

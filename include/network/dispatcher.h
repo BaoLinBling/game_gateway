@@ -62,6 +62,7 @@ enum class DispatchResult {
     size_t ActiveWorkers() const;
 
 private:
+
     void ExecuteTask(MessageTask task);
 
     mutable std::shared_mutex mutex_;

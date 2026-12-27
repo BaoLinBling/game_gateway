@@ -82,7 +82,6 @@ void UdpServer::loop() {
 
     close(epfd);
 }
-
 void UdpServer::run() {
     initSocket();
     loop();

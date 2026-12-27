@@ -4,6 +4,7 @@
 #include <mutex>
 
 class CircuitBreaker {
+    
 public:
     CircuitBreaker(double threshold, int window_ms, int open_ms);
 

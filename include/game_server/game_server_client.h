@@ -1,12 +1,10 @@
 #pragma once
-
 #include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
 
 #include <brpc/channel.h>
-
 #include "game_server.pb.h"
 
 namespace game_server {

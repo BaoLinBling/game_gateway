@@ -1,7 +1,6 @@
 
 #include "game_server/game_server_service.h"
 #include "game_server/game_commands.h"
-
 #include <brpc/closure_guard.h>
 #include <brpc/controller.h>
 
